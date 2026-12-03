@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
+import { NavLink } from 'react-router-dom';
 import { addTodo, deleteTodo, toggleTodo, type Todo } from '../todo';
 import { useTheme } from '../context/ThemeContext';
-import TodoForm from './TodoForm';
-import TodoList from './TodoList';
+import TodoForm from '../components/TodoForm';
+import TodoList from '../components/TodoList';
 
 type Filter = 'all' | 'active' | 'completed';
 const STORAGE_KEY = 'todos';
@@ -77,7 +78,7 @@ function loadTodos(): Todo[] {
   }
 }
 
-export default function TodoApp() {
+export default function TodoPage() {
   const { theme, setTheme } = useTheme();
   // 传入函数进行惰性初始化，首次渲染就使用安全读取的任务。
   const [todos, setTodos] = useState<Todo[]>(loadTodos);
@@ -165,6 +166,14 @@ export default function TodoApp() {
   return (
     <main className="todo-page" data-theme={theme}>
       <section className="todo-panel" aria-labelledby="page-title">
+        <nav className="page-nav" aria-label="站内导航">
+          <NavLink to="/" end>
+            首页
+          </NavLink>
+          <NavLink to="/todos" end>
+            Todo 列表
+          </NavLink>
+        </nav>
         <div className="todo-header">
           <h1 id="page-title">Todo 列表</h1>
           <button

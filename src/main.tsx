@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import TodoApp from './components/TodoApp';
+import App from './App';
 import { ThemeProvider } from './context/ThemeContext';
 
 const appElement = document.querySelector('#app');
@@ -12,7 +12,7 @@ if (!appElement) {
 createRoot(appElement).render(
   <StrictMode>
     <ThemeProvider>
-      <TodoApp />
+      <App />
     </ThemeProvider>
   </StrictMode>
 );
