@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { addTodo, deleteTodo, toggleTodo, type Todo } from '../todo';
+import type { Todo } from '../todo';
 import { useTheme } from '../context/ThemeContext';
 import TodoForm from '../components/TodoForm';
 import TodoList from '../components/TodoList';
+import { useTodos } from '../hooks/useTodos';
 
 type Filter = 'all' | 'active' | 'completed';
 const STORAGE_KEY = 'todos';
@@ -81,7 +82,8 @@ function loadTodos(): Todo[] {
 export default function TodoPage() {
   const { theme, setTheme } = useTheme();
   // 传入函数进行惰性初始化，首次渲染就使用安全读取的任务。
-  const [todos, setTodos] = useState<Todo[]>(loadTodos);
+  const { todos, addTodo, toggleTodo, removeTodo, editTodo } =
+    useTodos(loadTodos);
   const [text, setText] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [message, setMessage] = useState('');
@@ -113,26 +115,22 @@ export default function TodoPage() {
       return false;
     }
 
-    const nextId = todos.reduce((max, todo) => Math.max(max, todo.id), 0) + 1;
-    if (!Number.isSafeInteger(nextId)) {
+    if (todos.some((todo) => todo.id === Number.MAX_SAFE_INTEGER)) {
       setMessage('任务 ID 已超出安全整数范围，无法添加。');
       return false;
     }
-    const nextTodos = addTodo(todos, normalizedText, nextId);
-    setTodos(nextTodos);
+    addTodo(normalizedText);
     setMessage('');
     return true;
   }
 
   function handleToggle(id: number) {
-    const nextTodos = toggleTodo(todos, id);
-    setTodos(nextTodos);
+    toggleTodo(id);
     setMessage('');
   }
 
   function handleDelete(id: number) {
-    const nextTodos = deleteTodo(todos, id);
-    setTodos(nextTodos);
+    removeTodo(id);
     setMessage('');
   }
 
@@ -141,11 +139,7 @@ export default function TodoPage() {
     if (!todo) return;
     const editedText = window.prompt('修改任务', todo.text);
     if (editedText === null || editedText.trim() === '') return;
-    const nextText = editedText.trim();
-    const nextTodos = todos.map((item) =>
-      item.id === id ? { ...item, text: nextText } : item
-    );
-    setTodos(nextTodos);
+    editTodo(id, editedText);
     setMessage('');
   }
 
@@ -172,6 +166,9 @@ export default function TodoPage() {
           </NavLink>
           <NavLink to="/todos" end>
             Todo 列表
+          </NavLink>
+          <NavLink to="/archive" end>
+            Archive 演示
           </NavLink>
         </nav>
         <div className="todo-header">
