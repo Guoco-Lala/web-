@@ -16,14 +16,6 @@ export default function ArchivePage() {
     return true;
   }
 
-  function handleEdit(id: number) {
-    const todo = todos.find((item) => item.id === id);
-    if (!todo) return;
-    const editedText = window.prompt('修改任务', todo.text);
-    if (editedText === null || editedText.trim() === '') return;
-    editTodo(id, editedText);
-  }
-
   return (
     <main className="todo-page" data-theme={theme}>
       <section className="todo-panel" aria-labelledby="page-title">
@@ -44,7 +36,7 @@ export default function ArchivePage() {
         <TodoList
           todos={todos}
           onToggle={toggleTodo}
-          onEdit={handleEdit}
+          onEdit={editTodo}
           onDelete={removeTodo}
         />
       </section>

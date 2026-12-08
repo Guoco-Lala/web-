@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import type { Todo } from '../todo';
 import { useTheme } from '../context/ThemeContext';
@@ -92,6 +92,7 @@ export default function TodoPage() {
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+      setMessage('');
     } catch (error) {
       console.error('Todo 保存失败：', error);
       setMessage('保存 Todo 时发生错误，请检查浏览器存储设置。');
@@ -124,30 +125,12 @@ export default function TodoPage() {
     return true;
   }
 
-  function handleToggle(id: number) {
-    toggleTodo(id);
-    setMessage('');
-  }
-
-  function handleDelete(id: number) {
-    removeTodo(id);
-    setMessage('');
-  }
-
-  function handleEdit(id: number) {
-    const todo = todos.find((item) => item.id === id);
-    if (!todo) return;
-    const editedText = window.prompt('修改任务', todo.text);
-    if (editedText === null || editedText.trim() === '') return;
-    editTodo(id, editedText);
-    setMessage('');
-  }
-
-  const visibleTodos = todos.filter((todo) => {
-    if (filter === 'completed') return todo.completed;
-    if (filter === 'active') return !todo.completed;
-    return true;
-  });
+  const visibleTodos = useMemo(() => {
+    if (filter === 'all') return todos;
+    return todos.filter((todo) =>
+      filter === 'completed' ? todo.completed : !todo.completed
+    );
+  }, [todos, filter]);
 
   const statusMessage =
     message ||
@@ -216,9 +199,9 @@ export default function TodoPage() {
 
         <TodoList
           todos={visibleTodos}
-          onToggle={handleToggle}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
+          onToggle={toggleTodo}
+          onEdit={editTodo}
+          onDelete={removeTodo}
         />
       </section>
     </main>

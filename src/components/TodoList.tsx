@@ -4,7 +4,7 @@ import TodoItem from './TodoItem';
 export interface TodoListProps {
   todos: Todo[];
   onToggle: (id: number) => void;
-  onEdit: (id: number) => void;
+  onEdit: (id: number, text: string) => void;
   onDelete: (id: number) => void;
 }
 

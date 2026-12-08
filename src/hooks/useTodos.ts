@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   addTodo as appendTodo,
   deleteTodo,
@@ -19,21 +19,30 @@ export function useTodos(initialTodos: Todo[] | (() => Todo[])) {
     });
   }
 
-  function toggleTodo(id: number) {
-    setTodos((currentTodos) => toggleTodoById(currentTodos, id));
-  }
+  const toggleTodo = useCallback(
+    (id: number) => {
+      setTodos((currentTodos) => toggleTodoById(currentTodos, id));
+    },
+    [setTodos]
+  );
 
-  function removeTodo(id: number) {
-    setTodos((currentTodos) => deleteTodo(currentTodos, id));
-  }
+  const removeTodo = useCallback(
+    (id: number) => {
+      setTodos((currentTodos) => deleteTodo(currentTodos, id));
+    },
+    [setTodos]
+  );
 
-  function editTodo(id: number, text: string) {
-    setTodos((currentTodos) =>
-      currentTodos.map((todo) =>
-        todo.id === id ? { ...todo, text: text.trim() } : todo
-      )
-    );
-  }
+  const editTodo = useCallback(
+    (id: number, text: string) => {
+      setTodos((currentTodos) =>
+        currentTodos.map((todo) =>
+          todo.id === id ? { ...todo, text: text.trim() } : todo
+        )
+      );
+    },
+    [setTodos]
+  );
 
   return { todos, addTodo, toggleTodo, removeTodo, editTodo };
 }
