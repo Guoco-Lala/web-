@@ -14,6 +14,10 @@ export default function TodoItem({
   onEdit,
   onDelete
 }: TodoItemProps) {
+  if (import.meta.env.DEV) {
+    console.log(`[TodoItem render] id=${todo.id}`);
+  }
+
   const { theme } = useTheme();
   return (
     <li
